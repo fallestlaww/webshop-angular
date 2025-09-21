@@ -1,0 +1,60 @@
+<div class="product-list-container">
+  <div class="header-actions">
+    <div class="search-section">
+      <div class="search-bar">
+        <input type="text" [(ngModel)]="searchTerm" placeholder="Search products..." class="search-input" (keyup.enter)="onSearch()">
+        <button class="search-btn" (click)="onSearch()">Search</button>
+        <button *ngIf="searchResults.length > 0" class="clear-btn" (click)="onClearSearch()">Clear</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary add-product-btn search-btn" (click)="createNewProduct()">
+      Add new product
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading products...</p>
+  </div>
+
+  <div *ngIf="error" class="error">
+    <p>Error: {{ error }}</p>
+    <button class="retry-btn" (click)="ngOnInit()">Retry</button>
+  </div>
+
+  <div *ngIf="!loading && !error" class="products-section">
+    <div class="section-header">
+      <h2 *ngIf="searchResults.length > 0">Search Results ({{ searchResults.length }})</h2>
+      <h2 *ngIf="searchResults.length === 0">All Products</h2>
+    </div>
+
+    <div class="products-grid" *ngIf="getDisplayProducts().length > 0">
+      <app-product-card
+        *ngFor="let product of getDisplayProducts();"
+        [product]="product"
+        (addToCart)="onAddToCart(product)"
+      (viewDetails)="onViewDetails(product)">
+      </app-product-card>
+    </div>
+
+    <div class="no-products" *ngIf="getDisplayProducts().length === 0">
+      <div class="no-products-icon"></div>
+      <h3>No products found</h3>
+      <p *ngIf="searchResults.length > 0">Try adjusting your search terms</p>
+      <p *ngIf="searchResults.length === 0">No products available at the moment</p>
+    </div>
+  </div>
+
+  <app-product-modal
+    [product]="selectedProduct"
+    [isOpen]="isModalOpen"
+    [editMode]="editMode"
+    [updating]="updating"
+    (close)="onCloseModal()"
+    (addToCart)="onAddToCartFromModal($event)"
+    (updateProduct)="onUpdateProduct($event)"
+    (deleteProduct)="onDeleteProduct($event)"
+    (toggleEditMode)="onToggleEditMode($event)">
+  </app-product-modal>
+</div>

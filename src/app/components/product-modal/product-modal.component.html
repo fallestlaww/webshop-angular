@@ -1,0 +1,110 @@
+<div class="modal-overlay" (click)="onBackdropClick($event)" *ngIf="isOpen">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>{{ editMode ? 'Editing' : product?.name }}</h2>
+      <button class="close-btn" (click)="onClose()">&times;</button>
+    </div>
+
+    <div class="modal-body" *ngIf="product">
+      <div class="edit-form" *ngIf="editMode">
+        <div class="form-group">
+          <label for="name">Name:</label>
+          <input type="text" id="name" [(ngModel)]="editedName" class="form-input"
+                 [class.invalid]="!editedName.trim()">
+          <div class="validation-error" *ngIf="!editedName.trim()">
+            Name is required
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description:</label>
+          <textarea id="description" [(ngModel)]="editedDescription" class="form-textarea" rows="3"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="price">Price ($):</label>
+            <input type="number" id="price" [(ngModel)]="editedPrice" min="0" step="0.01"
+                   class="form-input" [class.invalid]="editedPrice <= 0">
+            <div class="validation-error" *ngIf="editedPrice <= 0">
+              Price must be higher than 0
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="stock">Stock:</label>
+            <input type="number" id="stock" [(ngModel)]="editedStock" min="0"
+                   class="form-input" [class.invalid]="editedStock < 0">
+            <div class="validation-error" *ngIf="editedStock < 0">
+              Stock can't be negative
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-details" *ngIf="!editMode">
+        <div class="product-price">${{ product.price | number:'1.2-2' }}</div>
+        <div class="product-stock" [class.low-stock]="product.stock < 10"
+             [class.out-of-stock]="product.stock === 0">
+          Stock: {{ product.stock }}
+          <span *ngIf="product.stock === 0" class="stock-warning"> (Not in the stock)</span>
+          <span *ngIf="product.stock > 0 && product.stock < 10" class="stock-warning"> (Ending)</span>
+        </div>
+        <p class="product-description">
+          {{ product.description || 'Description is missing' }}
+        </p>
+
+        <div class="quantity-selector" *ngIf="product.stock > 0">
+          <label for="quantity">Stock:</label>
+          <div class="quantity-controls">
+            <button class="quantity-btn" (click)="decreaseQuantity()"
+                    [disabled]="quantity <= 1">-</button>
+            <input type="number" id="quantity" [(ngModel)]="quantity" min="1"
+                   [max]="product.stock" class="quantity-input"
+                   (ngModelChange)="validateQuantity()"
+                   (blur)="validateQuantity()">
+            <button class="quantity-btn" (click)="increaseQuantity()"
+                    [disabled]="quantity >= product.stock">+</button>
+          </div>
+          <div class="quantity-validation" *ngIf="quantity > product.stock">
+            Max: {{ product.stock }}
+          </div>
+          <div class="available-stock">
+            Stock: {{ product.stock }} од.
+          </div>
+        </div>
+
+        <div class="out-of-stock-message" *ngIf="product.stock === 0">
+          This product is out of stock
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <div *ngIf="editMode" class="edit-actions">
+        <button class="btn btn-danger" (click)="onDeleteProduct()" [disabled]="updating">
+          {{ updating ? 'Deleting...' : 'Delete' }}
+        </button>
+        <div class="action-group">
+          <button class="btn btn-secondary" (click)="onCancelEdit()" [disabled]="updating">
+            Cancel
+          </button>
+          <button class="btn btn-primary" (click)="onSaveChanges()"
+                  [disabled]="!hasChanges() || !isFormValid() || updating">
+            {{ updating ? 'Saving...' : 'Save' }}
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="!editMode" class="view-actions">
+        <button class="btn btn-secondary" (click)="onToggleEditMode()">
+          Edit
+        </button>
+        <button class="btn btn-primary" (click)="onAddToCart()"
+                [disabled]="!product || product.stock === 0 || quantity <= 0 || quantity > product.stock">
+          {{ !(product) || product.stock === 0 ? 'Not in the stock' : 'Add to the cart - $' + ((product?.price || 0) * quantity | number:'1.2-2') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
